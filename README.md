@@ -259,6 +259,22 @@ state consistent through a crash or a Colab disconnect:
    data. A test simulates this crash and checks that the resumed run matches
    an uninterrupted one.
 
+**Resuming requires the same search semantics.** Whether a start counts as
+"unresolved" depends on `max_steps`, and on how large the table was when
+that start was followed. Table size depends on `scan_block_size`,
+`growth_chunk` and `max_limit`. The checkpoint stores these parameters, and
+resuming with a different `max_steps`, `scan_block_size` or `growth_chunk`,
+or a lower `max_limit`, raises `IncompatibleCheckpointError`. Without this
+check, the saved and new counts would silently mix two definitions of
+unresolved.
+
+**Raising `max_limit` continues the scan but does not revisit earlier
+starts.** A start already recorded as out of range under the smaller table
+stays counted that way, even though the larger table might now resolve it.
+`limit_history` in the saved state records which starts were scanned under
+which limit. To reclassify every start against the larger table, run a new
+hunt in a fresh checkpoint directory.
+
 On Colab, mount Drive and pass a Drive folder as the checkpoint directory:
 
 ```python
@@ -302,7 +318,7 @@ aliquot/
   checkpoint.py      consistent table + state checkpoints
   benchmark.py       timing and memory harness shared by CLI and script
   cli.py             python -m aliquot ...
-tests/               pytest suite (98 tests)
+tests/               pytest suite
 benchmarks/          compare_algorithms.py: full benchmark, tables and graphs
 notebooks/           the original Colab notebook, kept as an exploration record
 results/             committed benchmark outputs; checkpoints/ is git-ignored

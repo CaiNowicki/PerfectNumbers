@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
+from .checkpoint import CheckpointError
 from .cycles import Outcome, cycle_kind, find_cycles, hunt_sociable_cycles, perfect_numbers_up_to, trace_sequence
 from .divisors import proper_divisor_sum_sqrt
 from .factorization import build_spf_table, proper_divisor_sum_spf
@@ -153,14 +154,18 @@ def cmd_benchmark(args) -> int:
 
 
 def cmd_hunt(args) -> int:
-    state = hunt_sociable_cycles(
-        max_limit=args.max_limit,
-        start_at=args.start_at,
-        scan_block_size=args.block_size,
-        growth_chunk=args.growth_chunk,
-        max_steps=args.max_steps,
-        checkpoint_dir=args.checkpoint_dir,
-    )
+    try:
+        state = hunt_sociable_cycles(
+            max_limit=args.max_limit,
+            start_at=args.start_at,
+            scan_block_size=args.block_size,
+            growth_chunk=args.growth_chunk,
+            max_steps=args.max_steps,
+            checkpoint_dir=args.checkpoint_dir,
+        )
+    except CheckpointError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     longest = state["longest_cycle"]
     print(f"\nKnown cycles of length >= 2: {len(state['known_cycles']):,}")
     if longest:

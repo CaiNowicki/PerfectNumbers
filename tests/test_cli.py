@@ -64,3 +64,13 @@ def test_hunt(capsys, tmp_path):
     assert code == 0
     assert (tmp_path / "hunt_state.json").exists()
     assert "Amicable pair" in out
+
+
+def test_hunt_reports_incompatible_resume(capsys, tmp_path):
+    base = ["hunt", "--max-limit", "3000", "--block-size", "1000", "--growth-chunk", "2000",
+            "--checkpoint-dir", str(tmp_path)]
+    assert main(base + ["--max-steps", "100"]) == 0
+    capsys.readouterr()
+    assert main(base + ["--max-steps", "200"]) == 1
+    err = capsys.readouterr().err
+    assert "cannot resume" in err and "max_steps" in err

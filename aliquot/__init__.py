@@ -1,6 +1,6 @@
 """Tools for exploring perfect numbers, amicable pairs and sociable cycles."""
 
-from .checkpoint import CheckpointError, load_checkpoint, save_checkpoint
+from .checkpoint import CheckpointError, IncompatibleCheckpointError, load_checkpoint, save_checkpoint
 from .cycles import (
     CycleSearch,
     Outcome,
@@ -25,6 +25,7 @@ from .sieve import build_divisor_sum_sieve, extend_divisor_sums, proper_divisor_
 __all__ = [
     "CheckpointError",
     "CycleSearch",
+    "IncompatibleCheckpointError",
     "Outcome",
     "SequenceResult",
     "build_divisor_sum_sieve",

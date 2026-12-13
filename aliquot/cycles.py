@@ -22,7 +22,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
 
-from .checkpoint import load_checkpoint, save_checkpoint
+from .checkpoint import IncompatibleCheckpointError, load_checkpoint, save_checkpoint
 from .sieve import build_divisor_sum_sieve, ensure_limit, new_divisor_table, table_limit
 
 Cycle = tuple[int, ...]
@@ -205,6 +205,27 @@ def find_cycles(
     )
 
 
+def check_resume_compatible(state: dict, parameters: dict, max_limit: int) -> None:
+    """Raise :class:`IncompatibleCheckpointError` if a saved hunt can't continue with these settings."""
+    saved = state.get("parameters", {})
+    problems = [
+        f"{name}: checkpoint used {saved.get(name)!r}, this call uses {value!r}"
+        for name, value in parameters.items()
+        if saved.get(name) != value
+    ]
+    if max_limit < state["max_limit"]:
+        problems.append(
+            f"max_limit: checkpoint reached {state['max_limit']:,}; it can be raised but not lowered "
+            f"(this call uses {max_limit:,})"
+        )
+    if problems:
+        raise IncompatibleCheckpointError(
+            "cannot resume: search parameters differ from the checkpoint, so the saved and new "
+            "counts would mean different things. Use the original values or a new checkpoint "
+            "directory.\n  " + "\n  ".join(problems)
+        )
+
+
 def hunt_sociable_cycles(
     max_limit: int,
     start_at: int = 2,
@@ -223,8 +244,20 @@ def hunt_sociable_cycles(
 
     With ``checkpoint_dir`` set, a checkpoint is saved after every table
     extension and every block, and a later call with the same directory
-    resumes from it (``start_at`` is then ignored). Raising ``max_limit`` on a
-    resumed hunt continues the scan further.
+    resumes from it (``start_at`` is then ignored).
+
+    Resuming only makes sense with the same search semantics, so the
+    parameters that decide how each start is classified (``max_steps``,
+    ``scan_block_size`` and ``growth_chunk``, which together fix the
+    table size each start is judged against) are saved and must match;
+    otherwise :class:`~aliquot.checkpoint.IncompatibleCheckpointError` is
+    raised rather than mixing counts from two different definitions of
+    "unresolved". ``max_limit`` may be raised to continue the scan further,
+    but never lowered. Raising it does **not** revisit earlier starts: a
+    start recorded as out of range under the old, smaller table stays
+    counted that way. ``state["limit_history"]`` records which starts were
+    scanned under which ``max_limit``. To reclassify everything with a larger
+    table, start a fresh hunt in a new directory.
 
     Returns the final state dict: ``next_start``, ``known_cycles`` (sorted,
     length >= 2), ``longest_cycle``, ``outcomes``, ``elapsed`` and more.
@@ -235,13 +268,28 @@ def hunt_sociable_cycles(
         raise ValueError("scan_block_size must be positive")
     say = log or (lambda _msg: None)
 
+    if growth_chunk < 1:
+        raise ValueError("growth_chunk must be positive")
+    if max_steps < 1:
+        raise ValueError("max_steps must be at least 1")
+    parameters = {
+        "max_steps": max_steps,
+        "scan_block_size": scan_block_size,
+        "growth_chunk": growth_chunk,
+    }
+
     table, state = (None, None)
     if checkpoint_dir is not None:
         table, state = load_checkpoint(checkpoint_dir)
+    if state is not None:
+        check_resume_compatible(state, parameters, max_limit)
 
     if table is None:
         table = new_divisor_table()
     else:
+        if table_limit(table) > max_limit:
+            # A table saved without state may be larger than this hunt allows.
+            del table[max_limit + 1:]
         say(f"Loaded divisor table up to {table_limit(table):,}")
     current_limit = table_limit(table)
 
@@ -250,12 +298,17 @@ def hunt_sociable_cycles(
         known_cycles: set[Cycle] = set()
         outcomes = {o.value: 0 for o in Outcome}
         elapsed_before = 0.0
+        limit_history: list[dict] = []
     else:
         next_start = state["next_start"]
         known_cycles = {tuple(c) for c in state["known_cycles"]}
         outcomes = dict(state["outcomes"])
         elapsed_before = state["elapsed"]
+        limit_history = [dict(h) for h in state["limit_history"]]
         say(f"Resuming scan at {next_start:,}")
+
+    if next_start <= max_limit and (not limit_history or limit_history[-1]["max_limit"] != max_limit):
+        limit_history.append({"max_limit": max_limit, "first_start": next_start})
 
     run_start = time.perf_counter()
 
@@ -265,7 +318,8 @@ def hunt_sociable_cycles(
         return {
             "next_start": next_start,
             "max_limit": max_limit,
-            "max_steps": max_steps,
+            "parameters": parameters,
+            "limit_history": limit_history,
             "known_cycles": [list(c) for c in ordered],
             "longest_cycle": list(longest),
             "outcomes": outcomes,

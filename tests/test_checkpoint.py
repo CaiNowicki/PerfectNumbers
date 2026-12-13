@@ -8,6 +8,7 @@ import pytest
 import aliquot.checkpoint as checkpoint
 from aliquot.checkpoint import (
     CheckpointError,
+    IncompatibleCheckpointError,
     checkpoint_paths,
     load_checkpoint,
     load_divisor_table,
@@ -143,3 +144,51 @@ def test_interrupted_save_leaves_a_consistent_resumable_checkpoint(tmp_path, mon
     uninterrupted = hunt_sociable_cycles(max_limit=20_000, **HUNT)
     assert resumed["known_cycles"] == uninterrupted["known_cycles"]
     assert resumed["outcomes"] == uninterrupted["outcomes"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"max_steps": 10_000}, id="max_steps"),
+        pytest.param({"scan_block_size": 1_000}, id="scan_block_size"),
+        pytest.param({"growth_chunk": 7_000}, id="growth_chunk"),
+        pytest.param({"max_limit": 5_000}, id="lower-max_limit"),
+    ],
+)
+def test_resume_with_incompatible_parameters_raises(tmp_path, change):
+    original = dict(HUNT, max_steps=100, max_limit=10_000)
+    hunt_sociable_cycles(checkpoint_dir=tmp_path, **original)
+    _, state_path = checkpoint_paths(tmp_path)
+    saved = state_path.read_bytes()
+
+    name = next(iter(change))
+    with pytest.raises(IncompatibleCheckpointError, match=name):
+        hunt_sociable_cycles(checkpoint_dir=tmp_path, **{**original, **change, "max_limit": change.get("max_limit", 20_000)})
+
+    # The failed resume must not touch the checkpoint.
+    assert state_path.read_bytes() == saved
+
+
+def test_incompatible_error_is_a_checkpoint_error():
+    assert issubclass(IncompatibleCheckpointError, CheckpointError)
+
+
+def test_raising_max_limit_continues_without_revisiting_earlier_starts(tmp_path):
+    first = hunt_sociable_cycles(max_limit=10_000, checkpoint_dir=tmp_path, **HUNT)
+    second = hunt_sociable_cycles(max_limit=20_000, checkpoint_dir=tmp_path, **HUNT)
+
+    assert second["limit_history"] == [
+        {"max_limit": 10_000, "first_start": 2},
+        {"max_limit": 20_000, "first_start": 10_001},
+    ]
+    # Every start is counted exactly once; nothing before 10,001 is reconsidered.
+    assert sum(second["outcomes"].values()) == 20_000 - 1
+    assert second["outcomes"]["out_of_range"] >= first["outcomes"]["out_of_range"]
+    assert second["parameters"] == {"max_steps": 10_000, "scan_block_size": 2_500, "growth_chunk": 5_000}
+
+
+def test_resuming_a_finished_hunt_with_same_limit_is_a_no_op(tmp_path):
+    first = hunt_sociable_cycles(max_limit=5_000, checkpoint_dir=tmp_path, **HUNT)
+    again = hunt_sociable_cycles(max_limit=5_000, checkpoint_dir=tmp_path, **HUNT)
+    assert again["outcomes"] == first["outcomes"]
+    assert again["limit_history"] == first["limit_history"]

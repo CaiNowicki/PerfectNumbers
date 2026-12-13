@@ -78,7 +78,7 @@ its observed growth, exceeds the budget.
 
 ## Step 3: Test suite
 
-98 pytest tests (`pytest`, or `pytest -m "not slow"` to skip the ~2 s
+98 pytest tests at this step (`pytest`, or `pytest -m "not slow"` to skip the ~2 s
 28-cycle test).
 
 - **`test_divisors.py`**: a parametrized fixture runs every algorithm (naive,
@@ -147,3 +147,29 @@ history** section separates the two phases of the work: the original
 experimentation in Colab (caching, chunked sieves, SPF factorization, the
 bounded odd-perfect search, cycle hunting and Drive checkpoints), and the
 later AI-assisted refactoring into a tested package with Claude Code.
+
+## Step 7: Hunt resumes only with compatible search parameters
+
+Before this step, resuming a hunt restored the saved position, cycles and
+outcome counts, but accepted any `max_steps`. A run checkpointed with
+`max_steps=100` and resumed with `max_steps=10000` would have added counts
+made under two different definitions of "unresolved".
+
+Every parameter that affects how a start is classified is now saved in the
+checkpoint and checked on resume:
+
+- `max_steps` sets the step cap;
+- `scan_block_size` and `growth_chunk` decide how large the divisor table is
+  when each start is followed, and so which sequences count as out of range;
+- `max_limit` may be raised to continue the scan, but never lowered.
+
+A mismatch raises `IncompatibleCheckpointError` (a `CheckpointError`) and
+names each differing parameter, without touching the checkpoint. The `hunt`
+command prints it as an error and exits with status 1. The checkpoint format
+version is now 2.
+
+Raising `max_limit` continues the scan from where it stopped, but does not
+revisit earlier starts. The new `limit_history` field records which starts
+were scanned under which limit, and the README explains this. New tests
+cover each incompatible parameter, an unchanged checkpoint after a refused
+resume, continuation with a higher limit, and the CLI error.

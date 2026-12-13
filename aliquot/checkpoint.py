@@ -31,11 +31,15 @@ PathLike = Union[str, os.PathLike]
 
 TABLE_FILENAME = "divisor_sums.bin"
 STATE_FILENAME = "hunt_state.json"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 
 class CheckpointError(RuntimeError):
     """The checkpoint on disk is missing pieces or inconsistent."""
+
+
+class IncompatibleCheckpointError(CheckpointError):
+    """The checkpoint is valid but was made with different search parameters."""
 
 
 def checkpoint_paths(directory: PathLike) -> tuple[Path, Path]:
