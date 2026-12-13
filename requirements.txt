@@ -1,0 +1,4 @@
+# The aliquot package itself uses only the Python standard library.
+pytest>=7        # tests
+matplotlib>=3.7  # benchmark graphs (benchmarks/compare_algorithms.py)
+# jupyter        # optional, to open notebooks/exploration.ipynb

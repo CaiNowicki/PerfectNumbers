@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Hunt checkpoints (the divisor table can be gigabytes).
+# Benchmark outputs in results/ are committed so they can be compared.
+results/checkpoints/
+*.bin
+*.tmp
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
