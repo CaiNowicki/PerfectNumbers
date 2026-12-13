@@ -1,0 +1,295 @@
+{
+  "environment": {
+    "python": "3.14.4",
+    "implementation": "CPython",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": null
+  },
+  "budget_seconds": 60.0,
+  "all_identical": true,
+  "results": [
+    {
+      "method": "naive",
+      "size": 100,
+      "repeats": 7,
+      "build_seconds": 2.9100010578986257e-07,
+      "query_seconds": 0.0003520259997458197,
+      "total_seconds": 0.0003523169998516096,
+      "values_per_second": 283835.2961739525,
+      "peak_memory_bytes": 1801,
+      "matches_reference": true
+    },
+    {
+      "method": "sqrt",
+      "size": 100,
+      "repeats": 7,
+      "build_seconds": 2.2099993657320738e-07,
+      "query_seconds": 9.308800053986488e-05,
+      "total_seconds": 9.330900047643809e-05,
+      "values_per_second": 1071707.975537167,
+      "peak_memory_bytes": 1801,
+      "matches_reference": true
+    },
+    {
+      "method": "cached",
+      "size": 100,
+      "repeats": 7,
+      "build_seconds": 3.6900019040331244e-07,
+      "query_seconds": 0.00024330399992322782,
+      "total_seconds": 0.00024367300011363113,
+      "values_per_second": 410386.0499660092,
+      "peak_memory_bytes": 39432,
+      "matches_reference": true
+    },
+    {
+      "method": "sieve",
+      "size": 100,
+      "repeats": 7,
+      "build_seconds": 5.071500072517665e-05,
+      "query_seconds": 1.3038999895798042e-05,
+      "total_seconds": 6.37540006209747e-05,
+      "values_per_second": 1568529.018194673,
+      "peak_memory_bytes": 2761,
+      "matches_reference": true
+    },
+    {
+      "method": "spf",
+      "size": 100,
+      "repeats": 7,
+      "build_seconds": 1.6435000361525454e-05,
+      "query_seconds": 7.64579999668058e-05,
+      "total_seconds": 9.289300032833125e-05,
+      "values_per_second": 1076507.3756531598,
+      "peak_memory_bytes": 2289,
+      "matches_reference": true
+    },
+    {
+      "method": "naive",
+      "size": 1000,
+      "repeats": 7,
+      "build_seconds": 1.3930002751294523e-06,
+      "query_seconds": 0.03090968000014982,
+      "total_seconds": 0.03091107300042495,
+      "values_per_second": 32350.86662912842,
+      "peak_memory_bytes": 16649,
+      "matches_reference": true
+    },
+    {
+      "method": "sqrt",
+      "size": 1000,
+      "repeats": 7,
+      "build_seconds": 3.240002115489915e-07,
+      "query_seconds": 0.0018958339996970608,
+      "total_seconds": 0.0018961579999086098,
+      "values_per_second": 527382.2118453196,
+      "peak_memory_bytes": 16649,
+      "matches_reference": true
+    },
+    {
+      "method": "cached",
+      "size": 1000,
+      "repeats": 7,
+      "build_seconds": 8.309998520417139e-07,
+      "query_seconds": 0.004528794000179914,
+      "total_seconds": 0.004529625000031956,
+      "values_per_second": 220768.82744000776,
+      "peak_memory_bytes": 512752,
+      "matches_reference": true
+    },
+    {
+      "method": "sieve",
+      "size": 1000,
+      "repeats": 7,
+      "build_seconds": 0.0008343950003109057,
+      "query_seconds": 0.00013025899988861056,
+      "total_seconds": 0.0009646540001995163,
+      "values_per_second": 1036641.1167041998,
+      "peak_memory_bytes": 25257,
+      "matches_reference": true
+    },
+    {
+      "method": "spf",
+      "size": 1000,
+      "repeats": 7,
+      "build_seconds": 0.00017073199978767661,
+      "query_seconds": 0.0008309770000778371,
+      "total_seconds": 0.0010017089998655138,
+      "values_per_second": 998293.9158320997,
+      "peak_memory_bytes": 20849,
+      "matches_reference": true
+    },
+    {
+      "method": "naive",
+      "size": 10000,
+      "repeats": 3,
+      "build_seconds": 2.4769997253315523e-06,
+      "query_seconds": 3.5498049269999683,
+      "total_seconds": 3.5498074039996936,
+      "values_per_second": 2817.054240388548,
+      "peak_memory_bytes": 165153,
+      "matches_reference": true
+    },
+    {
+      "method": "sqrt",
+      "size": 10000,
+      "repeats": 7,
+      "build_seconds": 1.1880001693498343e-06,
+      "query_seconds": 0.04561929700048495,
+      "total_seconds": 0.0456204850006543,
+      "values_per_second": 219199.77395804928,
+      "peak_memory_bytes": 165153,
+      "matches_reference": true
+    },
+    {
+      "method": "cached",
+      "size": 10000,
+      "repeats": 7,
+      "build_seconds": 3.189999915775843e-06,
+      "query_seconds": 0.09917880500051979,
+      "total_seconds": 0.09918199500043556,
+      "values_per_second": 100824.75150813497,
+      "peak_memory_bytes": 6457088,
+      "matches_reference": true
+    },
+    {
+      "method": "sieve",
+      "size": 10000,
+      "repeats": 7,
+      "build_seconds": 0.010438829000122496,
+      "query_seconds": 0.0013108240000292426,
+      "total_seconds": 0.011749653000151739,
+      "values_per_second": 851088.9640630968,
+      "peak_memory_bytes": 250265,
+      "matches_reference": true
+    },
+    {
+      "method": "spf",
+      "size": 10000,
+      "repeats": 7,
+      "build_seconds": 0.0018675089995667804,
+      "query_seconds": 0.009721144999275566,
+      "total_seconds": 0.011588653998842346,
+      "values_per_second": 862912.9837683439,
+      "peak_memory_bytes": 205573,
+      "matches_reference": true
+    },
+    {
+      "method": "sqrt",
+      "size": 100000,
+      "repeats": 5,
+      "build_seconds": 3.0620003599324264e-06,
+      "query_seconds": 1.2013305529999343,
+      "total_seconds": 1.2013336150002942,
+      "values_per_second": 83240.82399040795,
+      "peak_memory_bytes": 1650153,
+      "matches_reference": true
+    },
+    {
+      "method": "cached",
+      "size": 100000,
+      "repeats": 3,
+      "build_seconds": 3.930999810108915e-06,
+      "query_seconds": 2.043676035000317,
+      "total_seconds": 2.043679966000127,
+      "values_per_second": 48931.34035840217,
+      "peak_memory_bytes": 78496776,
+      "matches_reference": true
+    },
+    {
+      "method": "sieve",
+      "size": 100000,
+      "repeats": 7,
+      "build_seconds": 0.1796889409997675,
+      "query_seconds": 0.016396194999288127,
+      "total_seconds": 0.19608513599905564,
+      "values_per_second": 509982.5618627289,
+      "peak_memory_bytes": 2500265,
+      "matches_reference": true
+    },
+    {
+      "method": "spf",
+      "size": 100000,
+      "repeats": 7,
+      "build_seconds": 0.02269884599991201,
+      "query_seconds": 0.11743770299926837,
+      "total_seconds": 0.14013654899918038,
+      "values_per_second": 713589.7145617941,
+      "peak_memory_bytes": 2058513,
+      "matches_reference": true
+    },
+    {
+      "method": "sqrt",
+      "size": 1000000,
+      "repeats": 1,
+      "build_seconds": 1.788999725249596e-06,
+      "query_seconds": 48.40297212000041,
+      "total_seconds": 48.40297390900014,
+      "values_per_second": 20659.887590379196,
+      "peak_memory_bytes": 16500153,
+      "matches_reference": true
+    },
+    {
+      "method": "cached",
+      "size": 1000000,
+      "repeats": 1,
+      "build_seconds": 1.6829999367473647e-06,
+      "query_seconds": 64.31665825399978,
+      "total_seconds": 64.31665993699971,
+      "values_per_second": 15548.071074889973,
+      "peak_memory_bytes": 882522592,
+      "matches_reference": true
+    },
+    {
+      "method": "sieve",
+      "size": 1000000,
+      "repeats": 3,
+      "build_seconds": 2.564529461999882,
+      "query_seconds": 0.15263497800060577,
+      "total_seconds": 2.717164440000488,
+      "values_per_second": 368030.7254425207,
+      "peak_memory_bytes": 25000265,
+      "matches_reference": true
+    },
+    {
+      "method": "spf",
+      "size": 1000000,
+      "repeats": 5,
+      "build_seconds": 0.22048498799995286,
+      "query_seconds": 1.1493133940002735,
+      "total_seconds": 1.3697983820002264,
+      "values_per_second": 730034.4438571798,
+      "peak_memory_bytes": 20592101,
+      "matches_reference": true
+    }
+  ],
+  "extension_overhead": {
+    "size": 1000000,
+    "rows": [
+      {
+        "chunks": 0,
+        "label": "one-shot build",
+        "seconds": 2.2330368040002213,
+        "overhead": 1.0
+      },
+      {
+        "chunks": 1,
+        "label": "1 extension(s)",
+        "seconds": 2.362650869999925,
+        "overhead": 1.05804385568904
+      },
+      {
+        "chunks": 10,
+        "label": "10 extension(s)",
+        "seconds": 2.6223926510001547,
+        "overhead": 1.1743615896981405
+      },
+      {
+        "chunks": 100,
+        "label": "100 extension(s)",
+        "seconds": 10.002078397999867,
+        "overhead": 4.479137280712224
+      }
+    ]
+  }
+}

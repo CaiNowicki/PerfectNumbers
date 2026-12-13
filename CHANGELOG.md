@@ -99,3 +99,25 @@ its observed growth, exceeds the budget.
   resumes to exactly the same results as an uninterrupted run.
 - **`test_cli.py`**: checks every subcommand, including the exact `sequence`
   output for 220 and the exit status for undetermined sequences.
+
+## Step 4: Benchmark script and recorded results
+
+`benchmarks/compare_algorithms.py` runs every method at
+N = 100, 1,000, 10,000, 100,000 and 1,000,000. It records:
+
+- precomputation (table build) time and total time, as medians of up to 7
+  runs for small N;
+- values processed per second;
+- peak memory, from a separate run under `tracemalloc`;
+- whether each method's output equals the first method's.
+
+It writes `results/benchmark_results.{json,md}` and two log-log graphs,
+`results/benchmark_time.png` and `results/benchmark_memory.png`. A second
+measurement compares growing the sieve to 1,000,000 in 1, 10 or 100 chunks
+against building it in one go.
+
+Methods that would take too long are skipped: naive was dropped from
+N = 100,000 onward (projected at about 400 s). The projection extrapolates
+each method's observed growth rate, so a method can still overshoot the
+budget somewhat. Cached sqrt took 64 s at N = 1,000,000 against a 60 s
+budget. All methods produced identical results at every size measured.
