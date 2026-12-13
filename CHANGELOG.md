@@ -121,3 +121,21 @@ N = 100,000 onward (projected at about 400 s). The projection extrapolates
 each method's observed growth rate, so a method can still overshoot the
 budget somewhat. Cached sqrt took 64 s at N = 1,000,000 against a 60 s
 budget. All methods produced identical results at every size measured.
+
+## Step 5: README
+
+Rewrote the README to explain the engineering decisions:
+
+- the mathematics: perfect numbers, amicable pairs, sociable cycles;
+- why several algorithms were explored, and the cost of each;
+- the benchmark results with both graphs, and how to read them: the slopes
+  match O(N²), O(N^1.5) and roughly O(N log N); the sieve spends its time
+  building and SPF spends its time querying; caching hurt;
+- why the fastest method for one integer isn't the fastest for millions
+  of consecutive integers;
+- incremental sieve extension overhead (4.5x with 100 chunks), which
+  explains why the notebook's chunked sieve in cell 3 crawled;
+- how cycle detection and its four outcomes work;
+- how checkpoints stay consistent through interruptions;
+- the limits of bounded searches, including that not finding an odd
+  perfect number below some N proves nothing.
