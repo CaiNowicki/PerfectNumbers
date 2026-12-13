@@ -1,5 +1,7 @@
 # Aliquot Cycle Explorer
 
+[![tests](https://github.com/CaiNowicki/PerfectNumbers/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/CaiNowicki/PerfectNumbers/actions/workflows/tests.yml)
+
 An exploration of **perfect numbers, amicable pairs and sociable cycles**,
 and of how the choice of algorithm decides how far a search can go.
 
@@ -90,8 +92,12 @@ Python 3.10 or newer. The `aliquot` package uses only the standard library;
 git clone https://github.com/CaiNowicki/PerfectNumbers.git
 cd PerfectNumbers
 python -m pip install -r requirements.txt
-pytest
+python -m pytest -q
 ```
+
+GitHub Actions runs the test suite on Python 3.10, 3.12 and 3.14 for every
+push and pull request, then smoke-tests the CLI. The badge above shows the
+latest result on `main`.
 
 ```bash
 python -m aliquot perfect --limit 100000

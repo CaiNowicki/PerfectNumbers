@@ -268,3 +268,11 @@ skipping left a single method are named as having no cross-check. The exit
 status is non-zero if a reference check fails or methods disagree. New tests
 in `tests/test_benchmark.py` use a deliberately wrong method to show that a
 failure is caught even when it's the only method.
+
+## Step 12: Continuous integration
+
+`.github/workflows/tests.yml` runs on every push to `main`, every pull
+request, and on demand. On Python 3.10 (the oldest supported version), 3.12
+and 3.14 (current), it installs `requirements.txt`, runs
+`python -m pytest -q`, and smoke-tests the CLI commands. A status badge at
+the top of the README shows the latest result on `main`.
