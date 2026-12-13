@@ -223,3 +223,23 @@ trade-offs:
    frequency, crash safety with hand-built ordering, and the trade-offs
    accepted, including the full-table rewrite and the single writer. Also
    when a database *would* be the better choice.
+
+## Step 10: Teaching notebook
+
+`notebooks/when-is-a-faster-algorithm-faster.ipynb` is a self-contained
+lesson built on the package. Students predict a ranking of the five
+algorithms, verify that they agree, measure them on N = 100 to 100,000, and
+compare the results with their predictions. They then investigate:
+
+- **why caching lost**: a counting cache shows 0 hits in a sweep, and a
+  workload of repeated queries makes the same cache about 10x faster;
+- **when preprocessing pays**: break-even analysis of building a sieve
+  versus answering queries directly, with a plot over the number of
+  queries;
+- **asymptotics vs measurement**: least-squares slopes on log-log axes,
+  compared with the theory (measured ≈2.1, 1.4 and ≈1.0 against 2, 1.5
+  and ≈1).
+
+Discussion prompts follow each section. The notebook runs end to end in
+about 45 s (checked with `nbclient`), works in Colab (it clones the
+repository), and is committed without outputs.

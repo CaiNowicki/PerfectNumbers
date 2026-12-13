@@ -60,6 +60,27 @@ architectural reasoning in one place:
 - why five algorithms are kept instead of one optimized implementation;
 - why checkpoints are raw files and JSON rather than a database.
 
+## Teaching notebook
+
+[`notebooks/when-is-a-faster-algorithm-faster.ipynb`](notebooks/when-is-a-faster-algorithm-faster.ipynb)
+turns the benchmark into a lesson, *When Is a Faster Algorithm Actually
+Faster?* Students:
+
+1. predict which divisor algorithm will perform best;
+2. run each one on increasingly large input ranges;
+3. compare the observed times with their predictions;
+4. find out why caching performed poorly, by counting cache hits in a sweep
+   (zero) and then building a workload where caching wins (about 10x);
+5. calculate when preprocessing is worthwhile, from the break-even number
+   of queries for building a sieve;
+6. fit log-log slopes and relate them to the asymptotic complexity,
+   including where the two disagree.
+
+It runs in about a minute, locally or in
+[Colab](https://colab.research.google.com/github/CaiNowicki/PerfectNumbers/blob/main/notebooks/when-is-a-faster-algorithm-faster.ipynb),
+and is committed without outputs so students make their predictions before
+seeing results.
+
 ## Quick start
 
 Python 3.10 or newer. The `aliquot` package uses only the standard library;
