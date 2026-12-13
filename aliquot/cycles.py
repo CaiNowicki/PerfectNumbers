@@ -56,6 +56,14 @@ class SequenceResult:
         return len(self.sequence)
 
     @property
+    def cycle_entry(self) -> Optional[int]:
+        """The first value of the sequence that lies on the cycle (the one that repeats)."""
+        if self.cycle is None:
+            return None
+        members = set(self.cycle)
+        return next(n for n in self.sequence if n in members)
+
+    @property
     def resolved(self) -> bool:
         """True if the fate of the sequence is known (terminated or cycled)."""
         return self.outcome in (Outcome.TERMINATED, Outcome.CYCLE)

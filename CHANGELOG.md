@@ -43,3 +43,35 @@ Fixes to behaviour inherited from the notebook:
 - The SPF table is now an `array('I')` (4 bytes per entry) instead of a list
   of Python ints (about 36 bytes per entry).
 - The persistent hunt is now an advanced mode. `find_cycles` is the default.
+
+## Step 2: Command-line interface and benchmark harness
+
+`python -m aliquot` now has five subcommands, built on `argparse`:
+
+```
+python -m aliquot perfect --limit 100000
+python -m aliquot sequence --start 220
+python -m aliquot cycles --limit 100000
+python -m aliquot benchmark --limit 10000
+python -m aliquot hunt --max-limit 200000000      # advanced, resumable
+```
+
+- `sequence` reports one of four outcomes: termination at 0, a cycle (perfect,
+  amicable, sociable, or "enters" a cycle it isn't part of), max-step
+  exhaustion, or a value above `--max-value`. Undetermined sequences exit
+  with status 2, so scripts can tell them apart.
+- `cycles` builds a divisor table (10x the limit by default) and lists every
+  cycle whose smallest member is within the limit. It also reports how many
+  starts left the table or hit the step cap, rather than counting them as
+  "no cycle".
+- `perfect` says explicitly that finding no odd perfect numbers up to a limit
+  is a bounded check, not a proof.
+- `hunt` is the persistent, checkpointed search. It's opt-in and needs
+  `--max-limit`.
+
+`aliquot/benchmark.py` runs every method through the same build/query
+interface. It records build time and total time separately (median of
+repeated runs), throughput, and peak memory (a separate `tracemalloc` run, so
+tracing doesn't distort the timings), and checks that all methods agree. A
+method is skipped at the next size once its projected time, extrapolated from
+its observed growth, exceeds the budget.
