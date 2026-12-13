@@ -29,6 +29,7 @@ from aliquot.benchmark import (  # noqa: E402
     format_header,
     measure_extension_overhead,
     run_benchmarks,
+    summarize,
 )
 
 LABELS = {
@@ -80,17 +81,26 @@ def plot(results, out_dir: Path) -> list[Path]:
     return written
 
 
-def markdown(results, overhead, env, budget) -> str:
+def _ref_cell(r) -> str:
+    scope = "all values" if r["reference_values_checked"] >= r["size"] else f"{r['reference_values_checked']:,} sampled"
+    return f"{'pass' if r['matches_reference'] else 'FAIL'} vs {r['reference']} ({scope})"
+
+
+def _agree_cell(r) -> str:
+    return {True: "yes", False: "NO", None: "n/a (only method)"}[r["agrees_with_other_methods"]]
+
+
+def markdown(results, overhead, env, budget, summary) -> str:
     lines = [
-        "| Method | N | Build (s) | Total (s) | Values/s | Peak memory | Runs | Identical |",
-        "|---|--:|--:|--:|--:|--:|--:|:-:|",
+        "| Method | N | Build (s) | Total (s) | Values/s | Peak memory | Runs | Reference check | Agrees with others |",
+        "|---|--:|--:|--:|--:|--:|--:|---|:-:|",
     ]
     for r in results:
         mem = r["peak_memory_bytes"]
         lines.append(
             f"| {r['method']} | {r['size']:,} | {r['build_seconds']:.4f} | {r['total_seconds']:.4f} "
             f"| {r['values_per_second']:,.0f} | {mem / 2**20:.2f} MB | {r['repeats']} "
-            f"| {'yes' if r['matches_reference'] else 'NO'} |"
+            f"| {_ref_cell(r)} | {_agree_cell(r)} |"
         )
     skipped = []
     measured = {(r["method"], r["size"]) for r in results}
@@ -111,9 +121,7 @@ def markdown(results, overhead, env, budget) -> str:
     ]
     for row in overhead["rows"]:
         lines.append(f"| {row['label']} | {row['seconds']:.3f} | {row['overhead']:.2f}x |")
-    lines += [
-        "",
-        f"Machine: Python {env['python']} ({env['implementation']}) on {env['platform']}.",
+    lines += ["", *summary, "", f"Machine: Python {env['python']} ({env['implementation']}) on {env['platform']}.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -130,9 +138,12 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
 
     print(format_header())
-    results = as_dicts(run_benchmarks(sizes, budget_seconds=args.budget))
-    all_match = all(r["matches_reference"] for r in results)
-    print("\nAll methods identical at every size." if all_match else "\nWARNING: methods disagree!")
+    measurements = run_benchmarks(sizes, budget_seconds=args.budget)
+    summary, all_match = summarize(measurements, methods_selected=len(METHODS))
+    results = as_dicts(measurements)
+    print()
+    for line in summary:
+        print(line)
 
     print(f"\nSieve extension overhead at N = {overhead_size:,}:")
     rows = measure_extension_overhead(overhead_size)
@@ -143,13 +154,13 @@ def main(argv=None):
     env = environment()
     (args.out / "benchmark_results.json").write_text(
         json.dumps(
-            {"environment": env, "budget_seconds": args.budget, "all_identical": all_match,
+            {"environment": env, "budget_seconds": args.budget, "verified": all_match, "summary": summary,
              "results": results, "extension_overhead": overhead},
             indent=2,
         )
         + "\n"
     )
-    (args.out / "benchmark_results.md").write_text(markdown(results, overhead, env, args.budget))
+    (args.out / "benchmark_results.md").write_text(markdown(results, overhead, env, args.budget, summary))
     for path in plot(results, args.out):
         print(f"Wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
     print(f"Wrote {args.out / 'benchmark_results.json'} and benchmark_results.md")

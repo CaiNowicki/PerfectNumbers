@@ -126,6 +126,7 @@ def cmd_benchmark(args) -> int:
         environment,
         format_header,
         run_benchmarks,
+        summarize,
     )
 
     sizes = []
@@ -140,17 +141,21 @@ def cmd_benchmark(args) -> int:
     results = run_benchmarks(
         sizes, methods, budget_seconds=args.budget, measure_memory=not args.no_memory
     )
-    if all(r.matches_reference for r in results):
-        print("\nAll methods produced identical results at every size.")
-    else:
-        print("\nWARNING: some methods disagreed with the reference.")
+    lines, ok = summarize(results, methods_selected=len(methods))
+    print()
+    for line in lines:
+        print(line)
 
     if args.output:
         Path(args.output).parent.mkdir(parents=True, exist_ok=True)
         with open(args.output, "w") as f:
-            json.dump({"environment": environment(), "results": as_dicts(results)}, f, indent=2)
+            json.dump(
+                {"environment": environment(), "verified": ok, "summary": lines, "results": as_dicts(results)},
+                f,
+                indent=2,
+            )
         print(f"Saved {args.output}")
-    return 0 if all(r.matches_reference for r in results) else 1
+    return 0 if ok else 1
 
 
 def cmd_hunt(args) -> int:

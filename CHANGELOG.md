@@ -243,3 +243,28 @@ compare the results with their predictions. They then investigate:
 Discussion prompts follow each section. The notebook runs end to end in
 about 45 s (checked with `nbclient`), works in Colab (it clones the
 repository), and is committed without outputs.
+
+## Step 11: Honest benchmark verification
+
+The benchmark used the first method to run at each size as its reference.
+That had two flaws. When slow methods were skipped at larger sizes, the
+reference silently changed. And with a single method selected
+(`--methods spf`), the output still said "all methods produced identical
+results", although nothing had been compared.
+
+Two checks are now reported separately:
+
+- **Reference check** (every row): each method's output is compared with an
+  independent implementation, square-root trial division; the sqrt method
+  itself is checked against the naive search. Values are compared in full up
+  to N = 100,000 (10,000 for the naive reference); above that, a seeded
+  random sample of 1,000 values plus both endpoints (50 for naive).
+- **Cross-method agreement**: recorded only where two or more methods ran at
+  a size; otherwise `None`.
+
+With one method selected, the output now reads "Cross-algorithm comparison
+was not performed because only one method was selected." Sizes where
+skipping left a single method are named as having no cross-check. The exit
+status is non-zero if a reference check fails or methods disagree. New tests
+in `tests/test_benchmark.py` use a deliberately wrong method to show that a
+failure is caught even when it's the only method.

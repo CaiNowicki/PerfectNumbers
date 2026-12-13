@@ -53,7 +53,8 @@ def test_cycles(capsys):
 def test_benchmark_small(capsys):
     code, out = run(capsys, "benchmark", "--limit", "1000", "--no-memory")
     assert code == 0
-    assert "identical results" in out
+    assert "Reference check passed" in out
+    assert "agreed with each other" in out
 
 
 def test_hunt(capsys, tmp_path):
