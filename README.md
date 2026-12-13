@@ -49,6 +49,17 @@ work and reviewing the results. That phase is recorded step by step in
 The notebook's code cells are unchanged apart from an introductory note, so
 the original experimentation stays distinct from the later engineering work.
 
+## Design decisions
+
+[`docs/design-decisions.md`](docs/design-decisions.md) gives the
+architectural reasoning in one place:
+
+- why the tables are typed arrays rather than lists of Python integers
+  (8.5 vs 37.5 bytes per entry, which decides whether a 200-million search
+  fits in memory);
+- why five algorithms are kept instead of one optimized implementation;
+- why checkpoints are raw files and JSON rather than a database.
+
 ## Quick start
 
 Python 3.10 or newer. The `aliquot` package uses only the standard library;

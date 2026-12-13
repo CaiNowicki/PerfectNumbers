@@ -201,3 +201,25 @@ through `aliquot/_validation.py`.
 New tests run every algorithm against negative values, non-integers and 0,
 and check that every table-based function raises `ValueError` for an
 undersized table.
+
+## Step 9: Design-decisions document
+
+`docs/design-decisions.md` consolidates reasoning that was scattered across
+the README and code into three questions, each with alternatives and
+trade-offs:
+
+1. **Why typed arrays instead of lists of Python integers?** Measured: a
+   filled 1,000,000-entry divisor table takes 37.5 bytes per entry as a list
+   and 8.5 as `array('Q')`, about 7.5 GB vs 1.7 GB at 200 million. That
+   difference decides whether the search fits in a Colab runtime. It also
+   covers raw-byte serialization, the ~12% boxing cost on access, the
+   fixed-width limits, and why NumPy wasn't used.
+2. **Why keep separate algorithms?** No single implementation is fastest for
+   every workload; the implementations verify each other; the slower methods
+   are the evidence for the comparative analysis; and the build/query split
+   makes the profiling possible.
+3. **Why checkpoint files rather than a database?** The shape of the data
+   (one dense array plus kilobytes of state), serialization overhead, write
+   frequency, crash safety with hand-built ordering, and the trade-offs
+   accepted, including the full-table rewrite and the single writer. Also
+   when a database *would* be the better choice.
