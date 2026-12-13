@@ -139,3 +139,11 @@ Rewrote the README to explain the engineering decisions:
 - how checkpoints stay consistent through interruptions;
 - the limits of bounded searches, including that not finding an odd
   perfect number below some N proves nothing.
+
+## Step 6: Development history in the README
+
+The README now opens with the project's motivation, and a new **Development
+history** section separates the two phases of the work: the original
+experimentation in Colab (caching, chunked sieves, SPF factorization, the
+bounded odd-perfect search, cycle hunting and Drive checkpoints), and the
+later AI-assisted refactoring into a tested package with Claude Code.

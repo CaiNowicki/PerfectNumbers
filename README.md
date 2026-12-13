@@ -1,16 +1,53 @@
 # Aliquot Cycle Explorer
 
-A small, tested Python package for exploring **perfect numbers, amicable
-pairs and sociable cycles**, and for comparing different ways of computing
-the divisor sums behind them.
+An exploration of **perfect numbers, amicable pairs and sociable cycles**,
+and of how the choice of algorithm decides how far a search can go.
 
-It started as a Colab notebook (kept unchanged in
-[`notebooks/exploration.ipynb`](notebooks/exploration.ipynb)) that tried
-progressively faster algorithms and then hunted for long cycles. This
-repository turns that exploration into reusable code with one canonical
-implementation per algorithm, consistent interfaces, tests, reproducible
-benchmarks and a command-line interface. [`CHANGELOG.md`](CHANGELOG.md)
-records each step of the conversion.
+This project began as an independent exploration of perfect numbers and
+aliquot sequences in Google Colab. As the searches grew more computationally
+demanding, I experimented with caching, divisor sieves, prime factorization
+and persistent checkpoints to improve performance. I then refactored the
+notebook into a tested Python package and command-line application, with
+the help of AI-assisted development tools. [Development
+history](#development-history) separates the two phases.
+
+## Development history
+
+### Original research: the Colab notebook
+
+The original notebook is preserved in
+[`notebooks/exploration.ipynb`](notebooks/exploration.ipynb), with its
+outputs, as a record of the experimentation. Each cell is one attempt to push
+the search further:
+
+- trial division up to √n, then memoising divisor sets between numbers;
+- a divisor-sum sieve extended in chunks as the search advanced;
+- a smallest-prime-factor table, which found the fifth perfect number,
+  33,550,336, in under a minute, followed by a bounded search for an odd
+  perfect number that ran past 300 million;
+- following aliquot sequences from every starting value to find amicable
+  pairs and sociable cycles, including Poulet's 28-member cycle at 14316;
+- checkpointing the divisor table and search state to Google Drive, so
+  multi-hour searches could survive Colab disconnects.
+
+### Refactoring: from notebook to package
+
+I then used [Claude Code](https://claude.com/claude-code), an AI coding
+assistant, to restructure the notebook into this repository, directing the
+work and reviewing the results. That phase is recorded step by step in
+[`CHANGELOG.md`](CHANGELOG.md) and the commit history. It included:
+
+- consolidating functions that were redefined across cells into one
+  implementation per algorithm, all with the same s(n) interface;
+- fixing problems in the original code: unbounded loops, sequences that left
+  the table being reported the same way as ones that terminated, the final
+  search block overrunning its limit, and checkpoint files that could get
+  out of step with each other;
+- adding the test suite, continuous integration, the benchmark harness, the
+  command-line interface and this documentation.
+
+The notebook's code cells are unchanged apart from an introductory note, so
+the original experimentation stays distinct from the later engineering work.
 
 ## Quick start
 
