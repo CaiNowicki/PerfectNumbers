@@ -276,3 +276,22 @@ request, and on demand. On Python 3.10 (the oldest supported version), 3.12
 and 3.14 (current), it installs `requirements.txt`, runs
 `python -m pytest -q`, and smoke-tests the CLI commands. A status badge at
 the top of the README shows the latest result on `main`.
+
+## Step 13: Benchmark results regenerated with the new verification
+
+- The summary now states exactly what was checked against which reference.
+  An earlier draft claimed sampling "at N=100,000" for every method, when
+  only the sqrt method (whose naive reference is compared in full only up
+  to 10,000) was sampled there.
+- The full benchmark script's default budget is now 120 s instead of 60 s.
+  At 60 s, the cached method at N = 1,000,000 (about 63 s) was run or
+  skipped depending on small timing variations, so committed results
+  weren't reproducible. At 120 s it always runs, and naive (projected at
+  300+ s from N = 100,000) is always skipped.
+- Results were regenerated on an otherwise idle machine. An intermediate
+  run was discarded because other work ran alongside it and inflated its
+  timings.
+- README and design-doc figures were updated. A notable change: sieve
+  lookups now cost 0.53 s per million instead of 0.15 s, because the
+  benchmark goes through the validated public `proper_divisor_sum_sieve`
+  (step 8). The validation costs more than the array read itself.

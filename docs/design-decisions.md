@@ -77,7 +77,7 @@ others are kept and tested.
    benchmark shows the ranking depends on how s(n) is used:
    - one integer, or a value far beyond any table: square-root trial
      division (no setup);
-   - one sweep over 1..N: SPF (1.4 s at N = 1,000,000; cheap build, but
+   - one sweep over 1..N: SPF (1.9 s at N = 1,000,000; cheap build, but
      every query factorises);
    - many repeated lookups, as when following aliquot sequences: the sieve
      (expensive build, but each later query is one array read).
@@ -103,7 +103,7 @@ others are kept and tested.
 
 4. **Profiling needs separable phases.** Because table methods split into
    `build_*` and query functions, the benchmark can report construction time
-   separately from query time. That split showed the sieve spends 94% of
+   separately from query time. That split showed the sieve spends 83% of
    its time building, which is the basis for choosing it only when queries
    repeat.
 

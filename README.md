@@ -185,18 +185,24 @@ values. That changes which algorithm is best:
 
 Each method computed s(n) for every n from 1 to N, at N = 100, 1,000,
 10,000, 100,000 and 1,000,000. Python 3.14 on a laptop, recorded in
-[`results/benchmark_results.md`](results/benchmark_results.md). **All
-methods produced identical results at every size.**
+[`results/benchmark_results.md`](results/benchmark_results.md).
+
+Correctness was checked two ways, and both passed. Every method's output
+was compared with an independent implementation: square-root trial
+division, or the naive search when checking square-root itself. The check
+covered every value up to N = 100,000 (10,000 against naive) and a fixed,
+seeded random sample at larger N. Separately, all the methods that ran at a
+given size produced identical output.
 
 ![Time vs N](results/benchmark_time.png)
 
 | Method | N = 10,000 | N = 100,000 | N = 1,000,000 | Values/s at largest N |
 |---|--:|--:|--:|--:|
-| naive | 3.55 s | skipped (~400 s projected) | skipped | 2,800 |
-| sqrt | 0.046 s | 1.20 s | 48.4 s | 20,700 |
-| cached sqrt | 0.099 s | 2.04 s | 64.3 s | 15,500 |
-| sieve (build + lookups) | 0.012 s | 0.196 s | 2.72 s (build 2.56 s) | 368,000 |
-| SPF (build + factorise) | 0.012 s | 0.140 s | 1.37 s (build 0.22 s) | 730,000 |
+| naive | 3.08 s | skipped (~320 s projected) | skipped | 3,200 |
+| sqrt | 0.043 s | 1.20 s | 44.5 s | 22,500 |
+| cached sqrt | 0.099 s | 2.11 s | 62.8 s | 15,900 |
+| sieve (build + lookups) | 0.015 s | 0.172 s | 3.06 s (build 2.53 s) | 327,000 |
+| SPF (build + factorise) | 0.016 s | 0.156 s | 1.89 s (build 0.24 s) | 530,000 |
 
 ![Memory vs N](results/benchmark_memory.png)
 
@@ -217,21 +223,25 @@ sieve (8 bytes per entry).
 
 - **The slopes match the theory.** On the log-log graph, naive rises with
   slope ≈ 2 (N integers × O(n) each), sqrt with slope ≈ 1.5, and both table
-  methods with slope ≈ 1. Between 100,000 and 1,000,000, sqrt slows by 40x
-  while the sieve slows by 14x, in line with N log N.
+  methods with slope ≈ 1. Between 100,000 and 1,000,000, sqrt slows by 37x
+  (N^1.5 predicts 32x), while the sieve slows by 18x. That's closer to the
+  12x that N log N predicts than to sqrt's growth, with the remainder coming
+  from constant factors that only show at large tables.
 - **The fastest method for one integer is not the fastest for a range.**
   For a single s(n), sqrt does about √n divisions with no setup. Building a
   table up to n just to read one entry would be absurd. For all of 1..N,
   the per-integer work adds up to O(N^1.5), while the tables share their
-  work across numbers. At a million values, SPF is 35x faster than sqrt.
-- **Build vs query.** The sieve spends almost all of its time building
-  (2.56 s of 2.72 s), and then a million lookups cost 0.15 s. SPF builds in
-  0.22 s, but each query factorises n, so a million queries cost 1.15 s. For
-  a single sweep SPF wins. Cycle hunting follows sequences that look up the
+  work across numbers. At a million values, SPF is 24x faster than sqrt.
+- **Build vs query.** The sieve spends most of its time building (2.53 s of
+  3.06 s), and then a million lookups cost 0.53 s. Most of that lookup cost
+  is the public function's input validation, not the array read. SPF builds
+  in 0.24 s, but each query factorises n, so a million queries cost 1.64 s.
+  For a single sweep SPF wins. Cycle hunting follows sequences that look up the
   same values over and over, so the per-query cost dominates and the sieve
   becomes the better choice. That's why `find_cycles` and the hunt use it.
 - **Caching made it worse.** The cached method was slower than plain sqrt
-  at every size and used 50x more memory, because a sweep over consecutive
+  at every size and used over 50x more memory (842 MB vs 15.7 MB at
+  N = 1,000,000), because a sweep over consecutive
   integers never asks for the same n twice.
 
 ### Incremental extension vs one-shot construction
@@ -243,10 +253,10 @@ chunks, is overhead the one-shot sieve doesn't have:
 
 | Growing to N = 1,000,000 | Seconds | vs one-shot |
 |---|--:|--:|
-| one-shot `build_divisor_sum_sieve` | 2.23 | 1.00x |
-| 1 extension | 2.36 | 1.06x |
-| 10 extensions | 2.62 | 1.17x |
-| 100 extensions | 10.00 | 4.48x |
+| one-shot `build_divisor_sum_sieve` | 2.54 | 1.00x |
+| 1 extension | 2.58 | 1.02x |
+| 10 extensions | 2.83 | 1.12x |
+| 100 extensions | 10.01 | 3.94x |
 
 A few large extensions cost little, but many small ones make construction
 roughly quadratic. This explains a result in the original notebook: cell 3
@@ -371,7 +381,7 @@ results/             committed benchmark outputs; checkpoints/ is git-ignored
 ## Reproducing the benchmarks
 
 ```bash
-python benchmarks/compare_algorithms.py           # N = 100 ... 1,000,000, a few minutes
+python benchmarks/compare_algorithms.py           # N = 100 ... 1,000,000, about 15 minutes
 python benchmarks/compare_algorithms.py --quick   # N up to 10,000
 ```
 

@@ -221,13 +221,22 @@ def summarize(results: list[Measurement], methods_selected: Optional[int] = None
             + ", ".join(f"{r.method} at N={r.size:,}" for r in failed)
         )
     else:
-        sampled = sorted({r.size for r in results if r.reference_values_checked < r.size})
-        how = "every value compared"
-        if sampled:
-            how += f" up to N={FULL_CHECK_LIMIT:,}; a seeded random sample at N={', '.join(f'{s:,}' for s in sampled)}"
+        parts = []
+        labels = {"sqrt": "sqrt trial division", "naive": "the naive search (for the sqrt method)"}
+        for ref in sorted({r.reference for r in results}, key=lambda name: name != "sqrt"):
+            rows = [r for r in results if r.reference == ref]
+            full = [r.size for r in rows if r.reference_values_checked >= r.size]
+            sampled = sorted({r.size for r in rows if r.reference_values_checked < r.size})
+            how = []
+            if full:
+                how.append(f"every value up to N={max(full):,}")
+            if sampled:
+                n_sample = min(r.reference_values_checked for r in rows if r.size in sampled)
+                how.append(f"a seeded sample of ~{n_sample:,} values at N={', '.join(f'{s:,}' for s in sampled)}")
+            parts.append(f"against {labels.get(ref, ref)}: {' and '.join(how)}")
         lines.append(
-            "Reference check passed: every result matched an independent implementation "
-            f"(sqrt trial division; naive search for the sqrt method itself), {how}."
+            "Reference check passed: every result matched an independent implementation, "
+            + "; ".join(parts) + "."
         )
 
     compared = sorted({r.size for r in results if r.agrees_with_other_methods is not None})

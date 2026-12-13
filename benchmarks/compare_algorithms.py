@@ -129,7 +129,12 @@ def markdown(results, overhead, env, budget, summary) -> str:
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Benchmark the divisor-sum algorithms.")
     parser.add_argument("--quick", action="store_true", help="only N up to 10,000")
-    parser.add_argument("--budget", type=float, default=60.0, help="per-run time budget in seconds")
+    parser.add_argument(
+        "--budget",
+        type=float,
+        default=120.0,
+        help="skip a method projected to exceed this many seconds (default 120: cached runs at N=1e6, naive is skipped from N=1e5)",
+    )
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args(argv)
 
