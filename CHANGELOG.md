@@ -75,3 +75,27 @@ repeated runs), throughput, and peak memory (a separate `tracemalloc` run, so
 tracing doesn't distort the timings), and checks that all methods agree. A
 method is skipped at the next size once its projected time, extrapolated from
 its observed growth, exceeds the budget.
+
+## Step 3: Test suite
+
+98 pytest tests (`pytest`, or `pytest -m "not slow"` to skip the ~2 s
+28-cycle test).
+
+- **`test_divisors.py`**: a parametrized fixture runs every algorithm (naive,
+  sqrt, cached, sieve, SPF) against the known values 1->0, 2->1, 12->16,
+  16->15, 28->28, 220->284 and 284->220. A cross-validation test compares all
+  five against the naive baseline for every n from 1 through 1,000. Other
+  tests check that incremental sieve growth matches one-shot construction,
+  that `max_limit` clamping works, and that the SPF table is correct.
+- **`test_cycles.py`**: covers 7 (terminates), 6 and 28 (perfect),
+  220 -> (220, 284), 284 -> (220, 284) after normalisation, and 12496 (the
+  five-member sociable cycle). The table-based and trial-division sequence
+  tracers must agree. Out-of-range and max-step outcomes are reported, not
+  treated as "no cycle". The hunt's final block is clamped (10,007 with
+  1,000-wide blocks scans each start exactly once).
+- **`test_checkpoint.py`**: round trips, byte-order swapping, and rejection
+  of missing, short, truncated or unknown-version checkpoints. A simulated
+  crash between committing the table and the state leaves a pair that
+  resumes to exactly the same results as an uninterrupted run.
+- **`test_cli.py`**: checks every subcommand, including the exact `sequence`
+  output for 220 and the exit status for undetermined sequences.
