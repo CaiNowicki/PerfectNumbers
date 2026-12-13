@@ -13,6 +13,8 @@ import time
 from array import array
 from typing import Callable, Optional
 
+from ._validation import non_negative_int, within_table
+
 Logger = Optional[Callable[[str], None]]
 
 
@@ -27,8 +29,11 @@ def table_limit(table: array) -> int:
 
 
 def build_divisor_sum_sieve(limit: int) -> array:
-    """Return a table with ``table[n] == s(n)`` for 0 <= n <= ``limit``."""
-    limit = max(limit, 1)
+    """Return a table with ``table[n] == s(n)`` for 0 <= n <= ``limit``.
+
+    The table always covers at least 0 and 1. A negative limit raises ``ValueError``.
+    """
+    limit = max(non_negative_int(limit, "limit"), 1)
     table = array("Q", bytes(8 * (limit + 1)))
     for d in range(1, limit // 2 + 1):
         for multiple in range(2 * d, limit + 1, d):
@@ -37,8 +42,11 @@ def build_divisor_sum_sieve(limit: int) -> array:
 
 
 def proper_divisor_sum_sieve(n: int, table: array) -> int:
-    """Return s(n) from a table built by :func:`build_divisor_sum_sieve`."""
-    return table[n]
+    """Return s(n) from a table built by :func:`build_divisor_sum_sieve`.
+
+    Raises ``ValueError`` if n is negative or beyond the table.
+    """
+    return table[within_table(n, table, "divisor-sum")]
 
 
 def extend_divisor_sums(table: array, old_limit: int, new_limit: int) -> None:

@@ -25,7 +25,7 @@ from typing import Any, Callable, Optional
 
 from .divisors import proper_divisor_sum_cached, proper_divisor_sum_naive, proper_divisor_sum_sqrt
 from .factorization import build_spf_table, proper_divisor_sum_spf
-from .sieve import build_divisor_sum_sieve, extend_divisor_sums, new_divisor_table
+from .sieve import build_divisor_sum_sieve, extend_divisor_sums, new_divisor_table, proper_divisor_sum_sieve
 
 DEFAULT_SIZES = (100, 1_000, 10_000, 100_000, 1_000_000)
 
@@ -42,7 +42,7 @@ METHODS = [
     Method("naive", lambda N: None, lambda n, _: proper_divisor_sum_naive(n), "O(n) per integer"),
     Method("sqrt", lambda N: None, lambda n, _: proper_divisor_sum_sqrt(n), "O(sqrt n) per integer"),
     Method("cached", lambda N: {}, proper_divisor_sum_cached, "O(sqrt n) per integer + memo"),
-    Method("sieve", build_divisor_sum_sieve, lambda n, t: t[n], "O(N log N) build, O(1) query"),
+    Method("sieve", build_divisor_sum_sieve, proper_divisor_sum_sieve, "O(N log N) build, O(1) query"),
     Method("spf", build_spf_table, proper_divisor_sum_spf, "O(N log log N) build, O(log n) query"),
 ]
 METHODS_BY_NAME = {m.name: m for m in METHODS}

@@ -103,6 +103,12 @@ knows whether they end at all.
 Every implementation computes the same thing, s(n) with s(0) = s(1) = 0, so
 they can be swapped and checked against each other.
 
+All functions share one **domain: the non-negative integers**. A negative
+value raises `ValueError`, and a non-integer (a `float`, `str` or `bool`)
+raises `TypeError`. Asking a table-based function for an n beyond its table
+raises a `ValueError` that names the table's range, instead of an
+`IndexError` from inside the array.
+
 | Function | Approach | Approximate cost |
 |---|---|---|
 | `proper_divisor_sum_naive(n)` | try every d < n | O(n) per integer |

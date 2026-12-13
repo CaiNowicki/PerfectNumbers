@@ -22,6 +22,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
 
+from ._validation import non_negative_int
 from .checkpoint import IncompatibleCheckpointError, load_checkpoint, save_checkpoint
 from .sieve import build_divisor_sum_sieve, ensure_limit, new_divisor_table, table_limit
 
@@ -110,8 +111,7 @@ def trace_sequence(
     ``max_value`` is the largest n that ``s`` can be asked about (for a table,
     its limit); ``max_steps`` caps the number of distinct terms visited.
     """
-    if start < 0:
-        raise ValueError("start must be non-negative")
+    start = non_negative_int(start, "start")
     if max_steps < 1:
         raise ValueError("max_steps must be at least 1")
 
@@ -137,12 +137,17 @@ def trace_sequence(
 
 
 def follow_sequence(start: int, table: array, max_steps: int = 10_000) -> SequenceResult:
-    """:func:`trace_sequence` over a divisor-sum table; values above the table are out of range."""
+    """:func:`trace_sequence` over a divisor-sum table; values above the table are out of range.
+
+    A start beyond the table is reported as ``OUT_OF_RANGE``, like any other
+    value the table cannot evaluate.
+    """
     return trace_sequence(start, table.__getitem__, max_steps, max_value=table_limit(table))
 
 
 def perfect_numbers_up_to(limit: int, table: Optional[array] = None) -> list[int]:
     """Return every perfect number n with 2 <= n <= ``limit``."""
+    limit = non_negative_int(limit, "limit")
     if table is None:
         table = build_divisor_sum_sieve(limit)
     if table_limit(table) < limit:
@@ -179,6 +184,7 @@ def find_cycles(
     start. Starts that leave the table or exceed ``max_steps`` are counted as
     unresolved, not as "no cycle".
     """
+    limit = non_negative_int(limit, "limit")
     if table is None:
         table = build_divisor_sum_sieve(limit)
     if table_limit(table) < limit:

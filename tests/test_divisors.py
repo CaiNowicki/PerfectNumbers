@@ -133,3 +133,74 @@ def test_factorize_and_sigma():
     assert factorize(997, spf) == {997: 1}
     assert divisor_sum_spf(28, spf) == 56
     assert divisor_sum_spf(1, spf) == 1
+
+
+# --- Domain: non-negative integers only -----------------------------------
+
+SMALL_SIEVE = build_divisor_sum_sieve(100)
+SMALL_SPF = build_spf_table(100)
+
+ALL_S = {
+    "naive": proper_divisor_sum_naive,
+    "sqrt": proper_divisor_sum_sqrt,
+    "cached": lambda n: proper_divisor_sum_cached(n, {}),
+    "sieve": lambda n: proper_divisor_sum_sieve(n, SMALL_SIEVE),
+    "spf": lambda n: proper_divisor_sum_spf(n, SMALL_SPF),
+    "proper_divisors": proper_divisors,
+}
+
+
+@pytest.mark.parametrize("name", sorted(ALL_S))
+@pytest.mark.parametrize("n", [-1, -28])
+def test_negative_input_raises_value_error(name, n):
+    with pytest.raises(ValueError, match="non-negative"):
+        ALL_S[name](n)
+
+
+@pytest.mark.parametrize("name", sorted(ALL_S))
+@pytest.mark.parametrize("n", [2.0, "12", None, True])
+def test_non_integer_input_raises_type_error(name, n):
+    with pytest.raises(TypeError, match="integer"):
+        ALL_S[name](n)
+
+
+@pytest.mark.parametrize("name", sorted(ALL_S))
+def test_zero_is_in_the_domain(name):
+    assert ALL_S[name](0) in (0, [])
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        pytest.param(lambda: proper_divisor_sum_sieve(101, SMALL_SIEVE), id="sieve"),
+        pytest.param(lambda: proper_divisor_sum_spf(101, SMALL_SPF), id="spf"),
+        pytest.param(lambda: divisor_sum_spf(10_000, SMALL_SPF), id="sigma"),
+        pytest.param(lambda: factorize(101, SMALL_SPF), id="factorize"),
+    ],
+)
+def test_undersized_table_raises_value_error_not_index_error(call):
+    with pytest.raises(ValueError, match="covers 0..100"):
+        call()
+
+
+def test_largest_covered_value_still_works():
+    assert proper_divisor_sum_sieve(100, SMALL_SIEVE) == 117
+    assert proper_divisor_sum_spf(100, SMALL_SPF) == 117
+
+
+@pytest.mark.parametrize("build", [build_divisor_sum_sieve, build_spf_table])
+def test_negative_table_limit_raises(build):
+    with pytest.raises(ValueError, match="limit"):
+        build(-5)
+
+
+@pytest.mark.parametrize("build", [build_divisor_sum_sieve, build_spf_table])
+def test_zero_limit_builds_minimal_table(build):
+    assert len(build(0)) == 2
+
+
+def test_sigma_and_factorize_reject_zero():
+    with pytest.raises(ValueError):
+        divisor_sum_spf(0, SMALL_SPF)
+    with pytest.raises(ValueError):
+        factorize(0, SMALL_SPF)

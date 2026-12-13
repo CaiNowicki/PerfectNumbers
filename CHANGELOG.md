@@ -173,3 +173,31 @@ revisit earlier starts. The new `limit_history` field records which starts
 were scanned under which limit, and the README explains this. New tests
 cover each incompatible parameter, an unchanged checkpoint after a refused
 resume, continuation with a higher limit, and the CLI error.
+
+## Step 8: One input domain for the whole library
+
+The CLI validated its integers, but the library did not:
+`proper_divisor_sum_spf(-5, spf)` returned 0, other functions treated
+negative numbers as a boundary case, and a value beyond an SPF or sieve table
+raised a bare `IndexError`. The library now follows option A: the domain is
+explicitly the non-negative integers, enforced the same way everywhere
+through `aliquot/_validation.py`.
+
+- Negative values raise `ValueError`. Non-integers, including `float`, `str`
+  and `bool`, raise `TypeError`. Integer-like objects such as NumPy integers
+  are accepted via `operator.index`.
+- `proper_divisor_sum_sieve`, `proper_divisor_sum_spf`, `divisor_sum_spf` and
+  `factorize` raise `ValueError` naming the table's range when n is beyond it.
+  `divisor_sum_spf` and `factorize` also reject 0, for which sigma(n) and the
+  factorisation are undefined.
+- `build_divisor_sum_sieve` and `build_spf_table` reject negative limits. A
+  limit of 0 still builds the minimal table covering 0 and 1.
+- `perfect_numbers_up_to`, `find_cycles` and `trace_sequence` validate their
+  inputs the same way. `follow_sequence` reports a start beyond its table as
+  `OUT_OF_RANGE`, consistent with every other value the table can't evaluate.
+- The benchmark's sieve method now uses `proper_divisor_sum_sieve`, so both
+  table methods pay the same validation cost per query.
+
+New tests run every algorithm against negative values, non-integers and 0,
+and check that every table-based function raises `ValueError` for an
+undersized table.

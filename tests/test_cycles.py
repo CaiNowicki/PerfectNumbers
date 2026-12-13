@@ -159,3 +159,18 @@ def test_hunt_rejects_bad_arguments():
         hunt_sociable_cycles(max_limit=1, log=None)
     with pytest.raises(ValueError):
         hunt_sociable_cycles(max_limit=100, scan_block_size=0, log=None)
+
+
+def test_cycle_functions_validate_limits(table):
+    with pytest.raises(ValueError):
+        perfect_numbers_up_to(-1)
+    with pytest.raises(ValueError):
+        find_cycles(-1)
+    with pytest.raises(TypeError):
+        trace_sequence(2.5, proper_divisor_sum_sqrt)
+
+
+def test_start_beyond_table_is_out_of_range(table):
+    result = follow_sequence(25_000, table)
+    assert result.outcome is Outcome.OUT_OF_RANGE
+    assert result.out_of_range_value == 25_000

@@ -1,7 +1,9 @@
 """Per-integer aliquot sums, s(n) = sum of the proper divisors of n.
 
 Every function here answers the same question, with the same convention
-(s(0) = s(1) = 0), so the implementations can be swapped and compared:
+(s(0) = s(1) = 0) and the same domain (non-negative integers; negative
+values raise ``ValueError`` and non-integers ``TypeError``), so the
+implementations can be swapped and compared:
 
 * :func:`proper_divisor_sum_naive`  - check every candidate below n, O(n).
 * :func:`proper_divisor_sum_sqrt`   - check candidates up to sqrt(n), O(sqrt n).
@@ -13,9 +15,12 @@ and :mod:`aliquot.factorization` are much faster.
 
 from math import isqrt
 
+from ._validation import non_negative_int
+
 
 def proper_divisor_sum_naive(n: int) -> int:
     """Return s(n) by trying every d in 1..n-1. The O(n) baseline."""
+    n = non_negative_int(n)
     if n <= 1:
         return 0
     total = 0
@@ -27,6 +32,7 @@ def proper_divisor_sum_naive(n: int) -> int:
 
 def proper_divisor_sum_sqrt(n: int) -> int:
     """Return s(n) by trial division up to sqrt(n), adding each divisor pair."""
+    n = non_negative_int(n)
     if n <= 1:
         return 0
     total = 1
@@ -45,7 +51,7 @@ def proper_divisor_sum_cached(n: int, cache: dict[int, frozenset[int]]) -> int:
     divides n). It still runs the full sqrt loop, so the cache only helps
     when the same n is asked for again; across a range it mostly costs memory.
     """
-    return sum(_proper_divisor_set(n, cache))
+    return sum(_proper_divisor_set(non_negative_int(n), cache))
 
 
 def _proper_divisor_set(n: int, cache: dict[int, frozenset[int]]) -> frozenset[int]:
@@ -79,6 +85,7 @@ def proper_divisors(n: int) -> list[int]:
     >>> proper_divisors(28)
     [1, 2, 4, 7, 14]
     """
+    n = non_negative_int(n)
     if n <= 1:
         return []
     small = [1]
